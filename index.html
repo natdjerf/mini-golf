@@ -3,11 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mini-golf</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Mini Golf</title>
   </head>
   <body>
-    <div id="app"></div>
+    <header id="banner">~ MINI GOLF ~</header>
+    <div id="hud">
+      <span>STROKES: <span id="strokes">0</span></span>
+      <span id="status"></span>
+    </div>
+    <div id="game-container"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
