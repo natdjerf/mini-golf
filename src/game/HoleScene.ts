@@ -13,6 +13,19 @@ type PhysicsCircle = Phaser.GameObjects.Arc & {
   setVelocity(x: number, y?: number): PhysicsCircle;
 };
 
+type PhysicsRect = Phaser.GameObjects.Rectangle & {
+  setPosition(x: number, y: number): PhysicsRect;
+};
+
+interface Mover {
+  target: PhysicsRect;
+  baseX: number;
+  baseY: number;
+  axis: 'x' | 'y';
+  amplitude: number;
+  angularFrequency: number;
+}
+
 function clampLength(v: Phaser.Math.Vector2, max: number): Phaser.Math.Vector2 {
   return v.length() > max ? v.clone().normalize().scale(max) : v;
 }
@@ -25,6 +38,8 @@ export default class HoleScene extends Phaser.Scene {
   private ball!: PhysicsCircle;
   private aimLine!: Phaser.GameObjects.Graphics;
   private dragStart: Phaser.Math.Vector2 | null = null;
+  private lastSafePosition!: Phaser.Math.Vector2;
+  private movers: Mover[] = [];
   private strokes = 0;
   private sunk = false;
 
@@ -38,6 +53,19 @@ export default class HoleScene extends Phaser.Scene {
     const { width, height, groundColor, cup, cupRadius, tee, walls } = this.layout;
 
     this.add.rectangle(width / 2, height / 2, width, height, groundColor);
+
+    for (const decoration of this.layout.decorations ?? []) {
+      this.add.rectangle(decoration.x, decoration.y, decoration.width, decoration.height, decoration.color);
+    }
+
+    for (const hazard of this.layout.hazards ?? []) {
+      this.add.rectangle(hazard.x, hazard.y, hazard.width, hazard.height, 0x1565c0);
+      this.matter.add.rectangle(hazard.x, hazard.y, hazard.width, hazard.height, {
+        isStatic: true,
+        isSensor: true,
+        label: 'water',
+      });
+    }
 
     for (const wall of walls) {
       this.add.rectangle(wall.x, wall.y, wall.width, wall.height, 0x5b3a29).setAngle(wall.angle ?? 0);
@@ -65,6 +93,26 @@ export default class HoleScene extends Phaser.Scene {
       restitution: 0.6,
       label: 'ball',
     }) as PhysicsCircle;
+    this.lastSafePosition = new Phaser.Math.Vector2(tee.x, tee.y);
+
+    this.movers = (this.layout.movingObstacles ?? []).map((mo) => {
+      const shape = this.add.rectangle(mo.x, mo.y, mo.width, mo.height, mo.color);
+      const target = this.matter.add.gameObject(shape, {
+        isStatic: true,
+        friction: 0,
+        restitution: 0.5,
+        label: 'obstacle',
+      }) as PhysicsRect;
+      const amplitude = mo.range / 2;
+      return {
+        target,
+        baseX: mo.x,
+        baseY: mo.y,
+        axis: mo.axis,
+        amplitude,
+        angularFrequency: amplitude > 0 ? mo.speed / amplitude : 0,
+      };
+    });
 
     this.aimLine = this.add.graphics();
 
@@ -74,7 +122,14 @@ export default class HoleScene extends Phaser.Scene {
     this.matter.world.on('collisionstart', this.onCollisionStart, this);
   }
 
-  update(): void {
+  update(time: number): void {
+    for (const mover of this.movers) {
+      const offset = mover.amplitude * Math.sin((time / 1000) * mover.angularFrequency);
+      const x = mover.axis === 'x' ? mover.baseX + offset : mover.baseX;
+      const y = mover.axis === 'y' ? mover.baseY + offset : mover.baseY;
+      mover.target.setPosition(x, y);
+    }
+
     if (this.sunk) return;
     const { velocity } = this.ball.body;
     if (Math.hypot(velocity.x, velocity.y) < STOP_SPEED && (velocity.x !== 0 || velocity.y !== 0)) {
@@ -118,6 +173,7 @@ export default class HoleScene extends Phaser.Scene {
 
     if (this.sunk || pull.length() < MIN_PULL_TO_STROKE) return;
 
+    this.lastSafePosition.set(this.ball.x, this.ball.y);
     const velocity = pull.clone().negate().scale(VELOCITY_SCALE);
     this.ball.setVelocity(velocity.x, velocity.y);
     this.strokes += 1;
@@ -127,10 +183,16 @@ export default class HoleScene extends Phaser.Scene {
   private onCollisionStart(event: Phaser.Physics.Matter.Events.CollisionStartEvent): void {
     for (const pair of event.pairs) {
       const labels = [pair.bodyA.label, pair.bodyB.label];
-      if (labels.includes('ball') && labels.includes('cup')) {
-        this.trySink();
-      }
+      if (!labels.includes('ball')) continue;
+      if (labels.includes('cup')) this.trySink();
+      if (labels.includes('water')) this.handleSplash();
     }
+  }
+
+  private handleSplash(): void {
+    if (this.sunk) return;
+    this.ball.setVelocity(0, 0);
+    this.ball.setPosition(this.lastSafePosition.x, this.lastSafePosition.y);
   }
 
   private trySink(): void {
