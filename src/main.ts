@@ -2,8 +2,12 @@ import Phaser from 'phaser';
 import './style.css';
 import HoleScene from './game/HoleScene';
 import { hole1Common } from './courses/boston/holes/hole1-common';
+import { hole1LagoonLoopDraft } from './courses/boston/holes/hole1-common-lagoon-loop-draft';
 
-const activeHole = hole1Common;
+// Temporary: append ?layout=lagoon to compare the Lagoon Loop draft against
+// the chosen Footbridge Gauntlet. Remove once a layout is finalized.
+const layoutParam = new URLSearchParams(window.location.search).get('layout');
+const activeHole = layoutParam === 'lagoon' ? hole1LagoonLoopDraft : hole1Common;
 
 const strokesEl = document.querySelector<HTMLSpanElement>('#strokes')!;
 const statusEl = document.querySelector<HTMLSpanElement>('#status')!;
