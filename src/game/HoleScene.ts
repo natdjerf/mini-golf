@@ -110,6 +110,7 @@ export default class HoleScene extends Phaser.Scene {
         friction: 0,
         restitution: 0.5,
         label: 'obstacle',
+        shape: { type: 'rectangle', width: mo.width, height: mo.height },
       }) as PhysicsRect;
       const amplitude = mo.range / 2;
       return {

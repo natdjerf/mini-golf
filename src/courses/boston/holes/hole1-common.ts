@@ -48,8 +48,8 @@ export const hole1Common: HoleLayout = {
     {
       x: (BRIDGE_LEFT + BRIDGE_RIGHT) / 2,
       y: LAGOON_CENTER_Y,
-      width: 56,
-      height: 30,
+      width: 100,
+      height: 55,
       axis: 'x',
       range: 320,
       speed: 60,
