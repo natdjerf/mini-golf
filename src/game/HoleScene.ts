@@ -50,22 +50,43 @@ export default class HoleScene extends Phaser.Scene {
   }
 
   preload(): void {
+    if (this.layout.groundTexture) this.load.image(this.layout.groundTexture.key, this.layout.groundTexture.url);
+    for (const decoration of this.layout.decorations ?? []) {
+      if (decoration.texture) this.load.image(decoration.texture.key, decoration.texture.url);
+    }
+    for (const hazard of this.layout.hazards ?? []) {
+      if (hazard.texture) this.load.image(hazard.texture.key, hazard.texture.url);
+    }
     for (const mo of this.layout.movingObstacles ?? []) {
       if (mo.texture) this.load.image(mo.texture.key, mo.texture.url);
     }
   }
 
   create(): void {
-    const { width, height, groundColor, cup, cupRadius, tee, walls } = this.layout;
+    const { width, height, groundColor, groundTexture, cup, cupRadius, tee, walls } = this.layout;
 
-    this.add.rectangle(width / 2, height / 2, width, height, groundColor);
+    if (groundTexture) {
+      this.add.tileSprite(width / 2, height / 2, width, height, groundTexture.key);
+    } else {
+      this.add.rectangle(width / 2, height / 2, width, height, groundColor);
+    }
 
     for (const decoration of this.layout.decorations ?? []) {
-      this.add.rectangle(decoration.x, decoration.y, decoration.width, decoration.height, decoration.color);
+      if (decoration.texture && decoration.tile) {
+        this.add.tileSprite(decoration.x, decoration.y, decoration.width, decoration.height, decoration.texture.key);
+      } else if (decoration.texture) {
+        this.add.image(decoration.x, decoration.y, decoration.texture.key).setDisplaySize(decoration.width, decoration.height);
+      } else {
+        this.add.rectangle(decoration.x, decoration.y, decoration.width, decoration.height, decoration.color);
+      }
     }
 
     for (const hazard of this.layout.hazards ?? []) {
-      this.add.rectangle(hazard.x, hazard.y, hazard.width, hazard.height, 0x1565c0);
+      if (hazard.texture) {
+        this.add.tileSprite(hazard.x, hazard.y, hazard.width, hazard.height, hazard.texture.key);
+      } else {
+        this.add.rectangle(hazard.x, hazard.y, hazard.width, hazard.height, 0x1565c0);
+      }
       this.matter.add.rectangle(hazard.x, hazard.y, hazard.width, hazard.height, {
         isStatic: true,
         isSensor: true,
