@@ -30,6 +30,12 @@ export interface HazardZone {
   height: number;
 }
 
+/** An image asset to use in place of a flat color fill */
+export interface Texture {
+  key: string;
+  url: string;
+}
+
 /** A solid obstacle that oscillates back and forth along one axis */
 export interface MovingObstacle {
   x: number;
@@ -42,6 +48,8 @@ export interface MovingObstacle {
   /** peak speed in px/s */
   speed: number;
   color: number;
+  /** if set, renders this image (scaled to width/height) instead of a flat color rectangle */
+  texture?: Texture;
 }
 
 export interface HoleLayout {

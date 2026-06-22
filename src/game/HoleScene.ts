@@ -13,7 +13,7 @@ type PhysicsCircle = Phaser.GameObjects.Arc & {
   setVelocity(x: number, y?: number): PhysicsCircle;
 };
 
-type PhysicsRect = Phaser.GameObjects.Rectangle & {
+type PhysicsRect = (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image) & {
   setPosition(x: number, y: number): PhysicsRect;
 };
 
@@ -47,6 +47,12 @@ export default class HoleScene extends Phaser.Scene {
     super(`hole-${layout.id}`);
     this.layout = layout;
     this.callbacks = callbacks;
+  }
+
+  preload(): void {
+    for (const mo of this.layout.movingObstacles ?? []) {
+      if (mo.texture) this.load.image(mo.texture.key, mo.texture.url);
+    }
   }
 
   create(): void {
@@ -96,7 +102,9 @@ export default class HoleScene extends Phaser.Scene {
     this.lastSafePosition = new Phaser.Math.Vector2(tee.x, tee.y);
 
     this.movers = (this.layout.movingObstacles ?? []).map((mo) => {
-      const shape = this.add.rectangle(mo.x, mo.y, mo.width, mo.height, mo.color);
+      const shape = mo.texture
+        ? this.add.image(mo.x, mo.y, mo.texture.key).setDisplaySize(mo.width, mo.height)
+        : this.add.rectangle(mo.x, mo.y, mo.width, mo.height, mo.color);
       const target = this.matter.add.gameObject(shape, {
         isStatic: true,
         friction: 0,
