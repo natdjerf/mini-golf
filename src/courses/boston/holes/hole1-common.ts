@@ -61,13 +61,22 @@ export const hole1Common: HoleLayout = {
       texture: woodDeck,
       tile: true,
     },
-    { x: 110, y: 220, width: 78, height: 86, color: 0x2e7d32, texture: tree },
-    { x: 610, y: 220, width: 78, height: 86, color: 0x2e7d32, texture: tree },
-    { x: 110, y: 1080, width: 78, height: 86, color: 0x2e7d32, texture: tree },
-    { x: 610, y: 1080, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    // tree cluster, top-left
+    { x: 85, y: 150, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 140, y: 180, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 100, y: 245, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    // tree cluster, bottom-right
+    { x: 595, y: 1055, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 640, y: 1025, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 615, y: 1115, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    // lampposts flanking the bridge's lower entrance
     { x: 260, y: 820, width: 42, height: 43, color: 0x1b3a2f, texture: lamppost },
     { x: 460, y: 820, width: 42, height: 43, color: 0x1b3a2f, texture: lamppost },
-    { x: WIDTH / 2, y: 320, width: 125, height: 65, color: 0x1b3a2f, texture: tulipBed },
+    // tulip beds lining both banks of the lagoon, on either side of the bridge
+    { x: 140, y: 475, width: 180, height: 40, color: 0x1b3a2f, texture: tulipBed },
+    { x: 580, y: 475, width: 180, height: 40, color: 0x1b3a2f, texture: tulipBed },
+    { x: 140, y: 805, width: 180, height: 40, color: 0x1b3a2f, texture: tulipBed },
+    { x: 580, y: 805, width: 180, height: 40, color: 0x1b3a2f, texture: tulipBed },
   ],
   hazards: [
     { type: 'water', x: (MARGIN + BRIDGE_LEFT) / 2, y: LAGOON_CENTER_Y, width: BRIDGE_LEFT - MARGIN, height: LAGOON_HEIGHT, texture: water },
