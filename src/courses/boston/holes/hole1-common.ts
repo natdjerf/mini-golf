@@ -1,5 +1,11 @@
 import type { HoleLayout } from '../../../game/types';
 import swanBoatUrl from '../assets/swan-boat.png';
+import grassUrl from '../assets/grass.png';
+import waterUrl from '../assets/water.png';
+import woodDeckUrl from '../assets/wood-deck.png';
+import treeUrl from '../assets/tree.png';
+import lamppostUrl from '../assets/lamppost.png';
+import tulipBedUrl from '../assets/tulip-bed.png';
 
 const WIDTH = 720;
 const HEIGHT = 1280;
@@ -16,6 +22,13 @@ const LAGOON_BOTTOM = 780;
 const LAGOON_CENTER_Y = (LAGOON_TOP + LAGOON_BOTTOM) / 2;
 const LAGOON_HEIGHT = LAGOON_BOTTOM - LAGOON_TOP;
 
+const grass = { key: 'grass', url: grassUrl };
+const water = { key: 'water', url: waterUrl };
+const woodDeck = { key: 'wood-deck', url: woodDeckUrl };
+const tree = { key: 'tree', url: treeUrl };
+const lamppost = { key: 'lamppost', url: lamppostUrl };
+const tulipBed = { key: 'tulip-bed', url: tulipBedUrl };
+
 export const hole1Common: HoleLayout = {
   id: 'boston-1-common',
   name: 'Boston Common & Public Garden',
@@ -24,6 +37,7 @@ export const hole1Common: HoleLayout = {
   height: HEIGHT,
   backgroundColor: 0x0b1f12,
   groundColor: 0x2e7d32,
+  groundTexture: grass,
   tee: { x: WIDTH / 2, y: HEIGHT - 120 },
   cup: { x: WIDTH / 2, y: 140 },
   cupRadius: 16,
@@ -38,11 +52,26 @@ export const hole1Common: HoleLayout = {
     { x: BRIDGE_RIGHT, y: LAGOON_CENTER_Y, width: 6, height: LAGOON_HEIGHT },
   ],
   decorations: [
-    { x: (BRIDGE_LEFT + BRIDGE_RIGHT) / 2, y: LAGOON_CENTER_Y, width: BRIDGE_RIGHT - BRIDGE_LEFT, height: LAGOON_HEIGHT, color: 0xc2a878 },
+    {
+      x: (BRIDGE_LEFT + BRIDGE_RIGHT) / 2,
+      y: LAGOON_CENTER_Y,
+      width: BRIDGE_RIGHT - BRIDGE_LEFT,
+      height: LAGOON_HEIGHT,
+      color: 0xc2a878,
+      texture: woodDeck,
+      tile: true,
+    },
+    { x: 110, y: 220, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 610, y: 220, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 110, y: 1080, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 610, y: 1080, width: 78, height: 86, color: 0x2e7d32, texture: tree },
+    { x: 260, y: 820, width: 42, height: 43, color: 0x1b3a2f, texture: lamppost },
+    { x: 460, y: 820, width: 42, height: 43, color: 0x1b3a2f, texture: lamppost },
+    { x: WIDTH / 2, y: 320, width: 125, height: 65, color: 0x1b3a2f, texture: tulipBed },
   ],
   hazards: [
-    { type: 'water', x: (MARGIN + BRIDGE_LEFT) / 2, y: LAGOON_CENTER_Y, width: BRIDGE_LEFT - MARGIN, height: LAGOON_HEIGHT },
-    { type: 'water', x: (BRIDGE_RIGHT + (WIDTH - MARGIN)) / 2, y: LAGOON_CENTER_Y, width: WIDTH - MARGIN - BRIDGE_RIGHT, height: LAGOON_HEIGHT },
+    { type: 'water', x: (MARGIN + BRIDGE_LEFT) / 2, y: LAGOON_CENTER_Y, width: BRIDGE_LEFT - MARGIN, height: LAGOON_HEIGHT, texture: water },
+    { type: 'water', x: (BRIDGE_RIGHT + (WIDTH - MARGIN)) / 2, y: LAGOON_CENTER_Y, width: WIDTH - MARGIN - BRIDGE_RIGHT, height: LAGOON_HEIGHT, texture: water },
   ],
   movingObstacles: [
     {
